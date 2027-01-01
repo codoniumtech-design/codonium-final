@@ -11,7 +11,11 @@ leadsRouter.post("/", async (req, res) => {
   const { name, email, phone, preferredTime, message, source } = req.body ?? {};
 
   if (!isNonEmptyString(name, 200)) return res.status(400).json({ error: "name is required" });
-  if (!isEmail(email)) return res.status(400).json({ error: "a valid email is required" });
+  // Email is optional — e.g. a one-tap "call me" link from an email campaign
+  // already knows the recipient's email without asking them to retype it.
+  if (email !== undefined && email !== "" && !isEmail(email)) {
+    return res.status(400).json({ error: "email must be valid if provided" });
+  }
   if (!isNonEmptyString(phone, 40)) return res.status(400).json({ error: "phone is required" });
   if (!isNonEmptyString(message, 4000))
     return res.status(400).json({ error: "message is required" });
@@ -19,7 +23,7 @@ leadsRouter.post("/", async (req, res) => {
 
   const lead = await LeadModel.create({
     name: name.trim(),
-    email: email.trim(),
+    email: isEmail(email) ? String(email).trim() : undefined,
     phone: phone.trim(),
     preferredTime: isNonEmptyString(preferredTime, 200) ? preferredTime.trim() : undefined,
     message: message.trim(),
@@ -30,13 +34,14 @@ leadsRouter.post("/", async (req, res) => {
 });
 
 // GET /api/leads — admin only: review submitted leads
-// Supports ?page=&limit=&search=&status=new|contacted|closed&sort=field:asc|desc
+// Supports ?page=&limit=&search=&status=new|contacted|closed&source=...&sort=field:asc|desc
 leadsRouter.get("/", requireAdmin, async (req, res) => {
   const { page, limit, skip, filter, sort } = parseListQuery(req.query, {
     searchFields: ["name", "email", "phone", "message", "source"],
     allowedSort: ["createdAt", "name", "status"],
     defaultSort: "createdAt",
     allowedStatus: ["new", "contacted", "closed"],
+    exactFilters: { source: ["book-page", "email-campaign"] },
   });
 
   const [leads, total] = await Promise.all([

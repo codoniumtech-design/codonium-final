@@ -11,6 +11,8 @@ export function parseListQuery(
     allowedSort: string[];
     defaultSort: string;
     allowedStatus?: string[];
+    /** Extra exact-match filterable fields, e.g. { source: ["book-page", "email-campaign"] }. */
+    exactFilters?: Record<string, string[]>;
   }
 ) {
   const page = Math.max(1, parseInt(String(query.page ?? "1"), 10) || 1);
@@ -28,6 +30,13 @@ export function parseListQuery(
   const status = typeof query.status === "string" ? query.status : "";
   if (status && opts.allowedStatus?.includes(status)) {
     filter.status = status;
+  }
+
+  for (const [field, allowedValues] of Object.entries(opts.exactFilters ?? {})) {
+    const value = query[field];
+    if (typeof value === "string" && value && allowedValues.includes(value)) {
+      filter[field] = value;
+    }
   }
 
   let sortField = opts.defaultSort;

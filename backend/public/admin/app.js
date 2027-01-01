@@ -77,6 +77,7 @@ const leads = {
       page: this.page,
       search: document.getElementById("leads-search").value,
       status: document.getElementById("leads-status").value,
+      source: document.getElementById("leads-source").value,
       sort: document.getElementById("leads-sort").value,
     })}`);
     if (!res.ok) return;
@@ -87,7 +88,11 @@ const leads = {
         <td>${escapeHtml(l.name)}</td>
         <td>${escapeHtml(l.email)}</td>
         <td>${escapeHtml(l.phone)}</td>
-        <td>${escapeHtml(l.source)}</td>
+        <td>
+          <span class="badge ${l.source === 'email-campaign' ? 'source-email-campaign' : 'source-other'}">
+            ${l.source === 'email-campaign' ? '📧 Interested (email)' : escapeHtml(l.source)}
+          </span>
+        </td>
         <td>${escapeHtml(l.message)}</td>
         <td>
           <select data-id="${l._id}">
@@ -111,6 +116,7 @@ const leads = {
 };
 document.getElementById("leads-search").addEventListener("input", debounce(() => { leads.page = 1; leads.load(); }, 350));
 document.getElementById("leads-status").addEventListener("change", () => { leads.page = 1; leads.load(); });
+document.getElementById("leads-source").addEventListener("change", () => { leads.page = 1; leads.load(); });
 document.getElementById("leads-sort").addEventListener("change", () => { leads.page = 1; leads.load(); });
 document.getElementById("leads-prev").addEventListener("click", () => { leads.page = Math.max(1, leads.page - 1); leads.load(); });
 document.getElementById("leads-next").addEventListener("click", () => { leads.page += 1; leads.load(); });
