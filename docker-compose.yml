@@ -15,4 +15,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "80:80"
+      # Bound to localhost only: a host-level nginx (see frontend/README.md /
+      # aws-deployment-notes.pdf section 7) terminates TLS on 80/443 and
+      # proxies to this port. Not exposed directly to the internet.
+      - "127.0.0.1:8080:80"
