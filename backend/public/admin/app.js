@@ -4,12 +4,33 @@ const loginForm = document.getElementById("login");
 const dashboard = document.getElementById("dashboard");
 const errorEl = document.getElementById("error");
 
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function debounce(fn, ms) {
+  let t;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), ms);
+  };
+}
+
+function qs(params) {
+  const usp = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") usp.set(k, v);
+  });
+  const s = usp.toString();
+  return s ? `?${s}` : "";
+}
+
 async function checkSession() {
   const res = await api("/api/admin/me");
   if (res.ok) {
     loginForm.hidden = true;
     dashboard.hidden = false;
-    loadLeads();
+    leads.load();
   }
 }
 
@@ -22,7 +43,7 @@ loginForm.addEventListener("submit", async (e) => {
   if (res.ok) {
     loginForm.hidden = true;
     dashboard.hidden = false;
-    loadLeads();
+    leads.load();
   } else {
     const body = await res.json().catch(() => ({}));
     errorEl.textContent = body.error || "Login failed";
@@ -41,48 +62,192 @@ document.querySelectorAll(".tabs button[data-tab]").forEach((btn) => {
     const tab = btn.dataset.tab;
     document.getElementById("leads-panel").hidden = tab !== "leads";
     document.getElementById("subscribers-panel").hidden = tab !== "subscribers";
-    if (tab === "leads") loadLeads(); else loadSubscribers();
+    document.getElementById("blog-panel").hidden = tab !== "blog";
+    if (tab === "leads") leads.load();
+    else if (tab === "subscribers") subs.load();
+    else blog.load();
   });
 });
 
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-}
+// ---------------- Leads ----------------
+const leads = {
+  page: 1,
+  async load() {
+    const res = await api(`/api/leads${qs({
+      page: this.page,
+      search: document.getElementById("leads-search").value,
+      status: document.getElementById("leads-status").value,
+      sort: document.getElementById("leads-sort").value,
+    })}`);
+    if (!res.ok) return;
+    const { items, page, pages } = await res.json();
+    document.getElementById("leads-body").innerHTML = items.map((l) => `
+      <tr>
+        <td>${new Date(l.createdAt).toLocaleString()}</td>
+        <td>${escapeHtml(l.name)}</td>
+        <td>${escapeHtml(l.email)}</td>
+        <td>${escapeHtml(l.phone)}</td>
+        <td>${escapeHtml(l.source)}</td>
+        <td>${escapeHtml(l.message)}</td>
+        <td>
+          <select data-id="${l._id}">
+            ${["new","contacted","closed"].map((s) => `<option value="${s}" ${s===l.status?"selected":""}>${s}</option>`).join("")}
+          </select>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="7" class="muted">No leads found.</td></tr>`;
 
-async function loadLeads() {
-  const res = await api("/api/leads");
-  if (!res.ok) return;
-  const { leads } = await res.json();
-  document.getElementById("leads-body").innerHTML = leads.map((l) => `
-    <tr>
-      <td>${new Date(l.createdAt).toLocaleString()}</td>
-      <td>${escapeHtml(l.name)}</td>
-      <td>${escapeHtml(l.email)}</td>
-      <td>${escapeHtml(l.phone)}</td>
-      <td>${escapeHtml(l.source)}</td>
-      <td>${escapeHtml(l.message)}</td>
-      <td>
-        <select data-id="${l._id}">
-          ${["new","contacted","closed"].map((s) => `<option value="${s}" ${s===l.status?"selected":""}>${s}</option>`).join("")}
-        </select>
-      </td>
-    </tr>
-  `).join("");
-
-  document.querySelectorAll("#leads-body select").forEach((sel) => {
-    sel.addEventListener("change", async () => {
-      await api(`/api/leads/${sel.dataset.id}`, { method: "PATCH", body: JSON.stringify({ status: sel.value }) });
+    document.querySelectorAll("#leads-body select").forEach((sel) => {
+      sel.addEventListener("change", async () => {
+        await api(`/api/leads/${sel.dataset.id}`, { method: "PATCH", body: JSON.stringify({ status: sel.value }) });
+      });
     });
-  });
-}
 
-async function loadSubscribers() {
-  const res = await api("/api/newsletter");
-  if (!res.ok) return;
-  const { subscribers } = await res.json();
-  document.getElementById("subscribers-body").innerHTML = subscribers.map((s) => `
-    <tr><td>${new Date(s.createdAt).toLocaleString()}</td><td>${escapeHtml(s.email)}</td></tr>
-  `).join("");
-}
+    document.getElementById("leads-pageinfo").textContent = `Page ${page} of ${pages}`;
+    document.getElementById("leads-prev").disabled = page <= 1;
+    document.getElementById("leads-next").disabled = page >= pages;
+    this.page = page;
+  },
+};
+document.getElementById("leads-search").addEventListener("input", debounce(() => { leads.page = 1; leads.load(); }, 350));
+document.getElementById("leads-status").addEventListener("change", () => { leads.page = 1; leads.load(); });
+document.getElementById("leads-sort").addEventListener("change", () => { leads.page = 1; leads.load(); });
+document.getElementById("leads-prev").addEventListener("click", () => { leads.page = Math.max(1, leads.page - 1); leads.load(); });
+document.getElementById("leads-next").addEventListener("click", () => { leads.page += 1; leads.load(); });
+
+// ---------------- Subscribers ----------------
+const subs = {
+  page: 1,
+  async load() {
+    const res = await api(`/api/newsletter${qs({
+      page: this.page,
+      search: document.getElementById("subs-search").value,
+      sort: document.getElementById("subs-sort").value,
+    })}`);
+    if (!res.ok) return;
+    const { items, page, pages } = await res.json();
+    document.getElementById("subscribers-body").innerHTML = items.map((s) => `
+      <tr><td>${new Date(s.createdAt).toLocaleString()}</td><td>${escapeHtml(s.email)}</td></tr>
+    `).join("") || `<tr><td colspan="2" class="muted">No subscribers found.</td></tr>`;
+
+    document.getElementById("subs-pageinfo").textContent = `Page ${page} of ${pages}`;
+    document.getElementById("subs-prev").disabled = page <= 1;
+    document.getElementById("subs-next").disabled = page >= pages;
+    this.page = page;
+  },
+};
+document.getElementById("subs-search").addEventListener("input", debounce(() => { subs.page = 1; subs.load(); }, 350));
+document.getElementById("subs-sort").addEventListener("change", () => { subs.page = 1; subs.load(); });
+document.getElementById("subs-prev").addEventListener("click", () => { subs.page = Math.max(1, subs.page - 1); subs.load(); });
+document.getElementById("subs-next").addEventListener("click", () => { subs.page += 1; subs.load(); });
+
+// ---------------- Blog ----------------
+const blog = {
+  page: 1,
+  posts: [],
+  editingId: null,
+
+  async load() {
+    const res = await api(`/api/blog/admin/all${qs({
+      page: this.page,
+      search: document.getElementById("blog-search").value,
+      status: document.getElementById("blog-status").value,
+      sort: document.getElementById("blog-sort").value,
+    })}`);
+    if (!res.ok) return;
+    const { items, page, pages } = await res.json();
+    this.posts = items;
+    document.getElementById("blog-body").innerHTML = items.map((p) => `
+      <tr>
+        <td>${escapeHtml(p.title)}</td>
+        <td><span class="badge ${p.status}">${p.status}</span></td>
+        <td>${new Date(p.updatedAt).toLocaleDateString()}</td>
+        <td><button class="secondary" data-edit="${p._id}">Edit</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="4" class="muted">No posts yet.</td></tr>`;
+
+    document.querySelectorAll("#blog-body [data-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => this.openEditor(btn.dataset.edit));
+    });
+
+    document.getElementById("blog-pageinfo").textContent = `Page ${page} of ${pages}`;
+    document.getElementById("blog-prev").disabled = page <= 1;
+    document.getElementById("blog-next").disabled = page >= pages;
+    this.page = page;
+  },
+
+  openEditor(id) {
+    const editor = document.getElementById("blog-editor");
+    editor.hidden = false;
+    document.getElementById("editor-error").textContent = "";
+    const deleteBtn = document.getElementById("editor-delete");
+
+    if (id) {
+      const post = this.posts.find((p) => p._id === id);
+      this.editingId = id;
+      document.getElementById("editor-title").value = post.title;
+      document.getElementById("editor-slug").value = post.slug;
+      document.getElementById("editor-excerpt").value = post.excerpt;
+      document.getElementById("editor-content").value = post.content || "";
+      document.getElementById("editor-keywords").value = (post.keywords || []).join(", ");
+      document.getElementById("editor-status").value = post.status;
+      deleteBtn.hidden = false;
+    } else {
+      this.editingId = null;
+      ["title", "slug", "excerpt", "content", "keywords"].forEach((f) => {
+        document.getElementById(`editor-${f}`).value = "";
+      });
+      document.getElementById("editor-status").value = "draft";
+      deleteBtn.hidden = true;
+    }
+    editor.scrollIntoView({ behavior: "smooth", block: "start" });
+  },
+
+  closeEditor() {
+    document.getElementById("blog-editor").hidden = true;
+    this.editingId = null;
+  },
+
+  async save() {
+    const payload = {
+      title: document.getElementById("editor-title").value.trim(),
+      slug: document.getElementById("editor-slug").value.trim(),
+      excerpt: document.getElementById("editor-excerpt").value.trim(),
+      content: document.getElementById("editor-content").value,
+      keywords: document.getElementById("editor-keywords").value
+        .split(",").map((k) => k.trim()).filter(Boolean),
+      status: document.getElementById("editor-status").value,
+    };
+
+    const res = this.editingId
+      ? await api(`/api/blog/admin/${this.editingId}`, { method: "PATCH", body: JSON.stringify(payload) })
+      : await api("/api/blog/admin", { method: "POST", body: JSON.stringify(payload) });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      document.getElementById("editor-error").textContent = body.error || "Could not save post.";
+      return;
+    }
+    this.closeEditor();
+    this.load();
+  },
+
+  async remove() {
+    if (!this.editingId) return;
+    if (!confirm("Delete this post? This cannot be undone.")) return;
+    await api(`/api/blog/admin/${this.editingId}`, { method: "DELETE" });
+    this.closeEditor();
+    this.load();
+  },
+};
+document.getElementById("blog-search").addEventListener("input", debounce(() => { blog.page = 1; blog.load(); }, 350));
+document.getElementById("blog-status").addEventListener("change", () => { blog.page = 1; blog.load(); });
+document.getElementById("blog-sort").addEventListener("change", () => { blog.page = 1; blog.load(); });
+document.getElementById("blog-prev").addEventListener("click", () => { blog.page = Math.max(1, blog.page - 1); blog.load(); });
+document.getElementById("blog-next").addEventListener("click", () => { blog.page += 1; blog.load(); });
+document.getElementById("blog-new").addEventListener("click", () => blog.openEditor(null));
+document.getElementById("editor-save").addEventListener("click", () => blog.save());
+document.getElementById("editor-cancel").addEventListener("click", () => blog.closeEditor());
+document.getElementById("editor-delete").addEventListener("click", () => blog.remove());
 
 checkSession();

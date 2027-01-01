@@ -2,6 +2,7 @@ import { Router } from "express";
 import { SubscriberModel } from "../models/Subscriber";
 import { requireAdmin } from "../middleware/requireAdmin";
 import { isEmail } from "../utils/validate";
+import { parseListQuery, paginatedResponse } from "../utils/listQuery";
 
 export const newsletterRouter = Router();
 
@@ -20,7 +21,17 @@ newsletterRouter.post("/", async (req, res) => {
 });
 
 // GET /api/newsletter — admin only: list subscribers
-newsletterRouter.get("/", requireAdmin, async (_req, res) => {
-  const subscribers = await SubscriberModel.find().sort({ createdAt: -1 }).limit(1000);
-  res.json({ subscribers });
+// Supports ?page=&limit=&search=&sort=field:asc|desc
+newsletterRouter.get("/", requireAdmin, async (req, res) => {
+  const { page, limit, skip, filter, sort } = parseListQuery(req.query, {
+    searchFields: ["email"],
+    allowedSort: ["createdAt", "email"],
+    defaultSort: "createdAt",
+  });
+
+  const [subscribers, total] = await Promise.all([
+    SubscriberModel.find(filter).sort(sort).skip(skip).limit(limit),
+    SubscriberModel.countDocuments(filter),
+  ]);
+  res.json(paginatedResponse(subscribers, total, page, limit));
 });

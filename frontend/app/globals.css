@@ -35,6 +35,54 @@ body {
   color: var(--foreground);
 }
 
+/* ---------- Blog post content (rendered from admin-authored Markdown) ---------- */
+
+.prose-blog {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--color-ink);
+}
+.prose-blog h2 {
+  margin: 2em 0 0.6em;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.prose-blog h2:first-child {
+  margin-top: 0;
+}
+.prose-blog h3 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.prose-blog p {
+  margin: 0.9em 0;
+}
+.prose-blog ul,
+.prose-blog ol {
+  margin: 0.9em 0;
+  padding-left: 1.4em;
+}
+.prose-blog li {
+  margin: 0.35em 0;
+}
+.prose-blog strong {
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.prose-blog a {
+  color: var(--color-navy);
+  text-decoration: underline;
+}
+.prose-blog blockquote {
+  margin: 1.2em 0;
+  padding-left: 1em;
+  border-left: 3px solid var(--color-gold);
+  color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+
 /* ---------- Loader ---------- */
 
 #loader {

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { LeadModel } from "../models/Lead";
 import { requireAdmin } from "../middleware/requireAdmin";
 import { isEmail, isNonEmptyString } from "../utils/validate";
+import { parseListQuery, paginatedResponse } from "../utils/listQuery";
 
 export const leadsRouter = Router();
 
@@ -29,9 +30,20 @@ leadsRouter.post("/", async (req, res) => {
 });
 
 // GET /api/leads — admin only: review submitted leads
-leadsRouter.get("/", requireAdmin, async (_req, res) => {
-  const leads = await LeadModel.find().sort({ createdAt: -1 }).limit(500);
-  res.json({ leads });
+// Supports ?page=&limit=&search=&status=new|contacted|closed&sort=field:asc|desc
+leadsRouter.get("/", requireAdmin, async (req, res) => {
+  const { page, limit, skip, filter, sort } = parseListQuery(req.query, {
+    searchFields: ["name", "email", "phone", "message", "source"],
+    allowedSort: ["createdAt", "name", "status"],
+    defaultSort: "createdAt",
+    allowedStatus: ["new", "contacted", "closed"],
+  });
+
+  const [leads, total] = await Promise.all([
+    LeadModel.find(filter).sort(sort).skip(skip).limit(limit),
+    LeadModel.countDocuments(filter),
+  ]);
+  res.json(paginatedResponse(leads, total, page, limit));
 });
 
 // PATCH /api/leads/:id — admin only: update status

@@ -8,6 +8,7 @@ import { env } from "./config/env";
 import { leadsRouter } from "./routes/leads";
 import { newsletterRouter } from "./routes/newsletter";
 import { adminRouter } from "./routes/admin";
+import { blogRouter } from "./routes/blog";
 import { errorHandler } from "./middleware/errorHandler";
 
 export function createApp() {
@@ -20,7 +21,7 @@ export function createApp() {
       credentials: true,
     })
   );
-  app.use(express.json({ limit: "20kb" }));
+  app.use(express.json({ limit: "200kb" }));
   app.use(cookieParser());
 
   const publicFormLimiter = rateLimit({
@@ -36,6 +37,7 @@ export function createApp() {
   app.use("/api/leads", leadsRouter);
   app.use("/api/newsletter", newsletterRouter);
   app.use("/api/admin", adminRouter);
+  app.use("/api/blog", blogRouter);
 
   app.use("/admin", express.static(path.join(__dirname, "../public/admin")));
 

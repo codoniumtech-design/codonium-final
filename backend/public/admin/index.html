@@ -10,20 +10,33 @@
   body { margin:0; font-family: system-ui, sans-serif; color:#17202e; background:#fff; }
   header { background: var(--navy); color:#fff; padding: 16px 24px; }
   header h1 { margin:0; font-size: 18px; }
-  main { max-width: 960px; margin: 0 auto; padding: 24px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
   #login { max-width: 320px; margin: 60px auto; display:flex; flex-direction:column; gap:10px; }
-  input { padding: 10px 12px; border:1px solid var(--hairline); border-radius:6px; font-size:14px; }
-  button { padding: 10px 14px; border:none; border-radius:6px; background: var(--gold); font-weight:600; cursor:pointer; }
+  input, textarea, select { padding: 9px 11px; border:1px solid var(--hairline); border-radius:6px; font-size:14px; font-family: inherit; }
+  button { padding: 9px 14px; border:none; border-radius:6px; background: var(--gold); font-weight:600; cursor:pointer; font-size: 13px; }
   button.secondary { background: transparent; border:1px solid var(--hairline); }
+  button.danger { background: #fdeceb; color: #b42318; }
+  button:disabled { opacity: .45; cursor: default; }
   table { width:100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
   th, td { text-align:left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
   th { background: var(--mist); }
-  .tabs { display:flex; gap:8px; margin-bottom: 8px; }
+  .tabs { display:flex; gap:8px; margin-bottom: 16px; flex-wrap: wrap; }
   .tabs button { background: var(--mist); color:#17202e; }
   .tabs button.active { background: var(--navy); color:#fff; }
   #error { color:#b42318; font-size: 13px; min-height: 16px; }
-  select { padding:6px; border-radius:6px; border:1px solid var(--hairline); }
   [hidden] { display:none !important; }
+  .toolbar { display:flex; gap:8px; flex-wrap: wrap; align-items:center; }
+  .toolbar input[type=search] { flex: 1; min-width: 160px; }
+  .pager { display:flex; gap:10px; align-items:center; margin-top: 14px; font-size: 13px; }
+  .badge { display:inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge.published { background:#e6f4ea; color:#1e7a34; }
+  .badge.draft { background:#f1f1f1; color:#666; }
+  .editor { border:1px solid var(--hairline); border-radius:10px; padding:20px; margin-top:16px; display:flex; flex-direction:column; gap:12px; }
+  .editor label { display:flex; flex-direction:column; gap:4px; font-size: 13px; font-weight:600; }
+  .editor textarea { min-height: 220px; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical; }
+  .editor .row { display:grid; grid-template-columns: 2fr 1fr; gap:12px; }
+  .editor .actions { display:flex; gap:8px; }
+  .muted { color:#6b7585; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -42,21 +55,108 @@
     <div class="tabs">
       <button data-tab="leads" class="active">Leads</button>
       <button data-tab="subscribers">Subscribers</button>
+      <button data-tab="blog">Blog</button>
       <button class="secondary" id="logout" style="margin-left:auto">Log out</button>
     </div>
 
     <div id="leads-panel">
+      <div class="toolbar">
+        <input type="search" id="leads-search" placeholder="Search name, email, phone, message…" />
+        <select id="leads-status">
+          <option value="">All statuses</option>
+          <option value="new">New</option>
+          <option value="contacted">Contacted</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select id="leads-sort">
+          <option value="createdAt:desc">Newest first</option>
+          <option value="createdAt:asc">Oldest first</option>
+          <option value="name:asc">Name A–Z</option>
+        </select>
+      </div>
       <table>
         <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Source</th><th>Message</th><th>Status</th></tr></thead>
         <tbody id="leads-body"></tbody>
       </table>
+      <div class="pager">
+        <button class="secondary" id="leads-prev">← Prev</button>
+        <span id="leads-pageinfo" class="muted"></span>
+        <button class="secondary" id="leads-next">Next →</button>
+      </div>
     </div>
 
     <div id="subscribers-panel" hidden>
+      <div class="toolbar">
+        <input type="search" id="subs-search" placeholder="Search email…" />
+        <select id="subs-sort">
+          <option value="createdAt:desc">Newest first</option>
+          <option value="createdAt:asc">Oldest first</option>
+          <option value="email:asc">Email A–Z</option>
+        </select>
+      </div>
       <table>
         <thead><tr><th>Date</th><th>Email</th></tr></thead>
         <tbody id="subscribers-body"></tbody>
       </table>
+      <div class="pager">
+        <button class="secondary" id="subs-prev">← Prev</button>
+        <span id="subs-pageinfo" class="muted"></span>
+        <button class="secondary" id="subs-next">Next →</button>
+      </div>
+    </div>
+
+    <div id="blog-panel" hidden>
+      <div class="toolbar">
+        <input type="search" id="blog-search" placeholder="Search title, excerpt…" />
+        <select id="blog-status">
+          <option value="">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+        </select>
+        <select id="blog-sort">
+          <option value="createdAt:desc">Newest first</option>
+          <option value="createdAt:asc">Oldest first</option>
+          <option value="title:asc">Title A–Z</option>
+        </select>
+        <button id="blog-new" style="margin-left:auto">+ New post</button>
+      </div>
+      <table>
+        <thead><tr><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+        <tbody id="blog-body"></tbody>
+      </table>
+      <div class="pager">
+        <button class="secondary" id="blog-prev">← Prev</button>
+        <span id="blog-pageinfo" class="muted"></span>
+        <button class="secondary" id="blog-next">Next →</button>
+      </div>
+
+      <div class="editor" id="blog-editor" hidden>
+        <label>Title <input type="text" id="editor-title" /></label>
+        <label>Slug <span class="muted">(leave blank to auto-generate from title)</span>
+          <input type="text" id="editor-slug" />
+        </label>
+        <label>Excerpt <span class="muted">(short summary shown on the blog listing)</span>
+          <textarea id="editor-excerpt" style="min-height:70px"></textarea>
+        </label>
+        <label>Content <span class="muted">(Markdown — headings with ##, **bold**, lists with -, etc.)</span>
+          <textarea id="editor-content"></textarea>
+        </label>
+        <label>Keywords <span class="muted">(comma-separated, for SEO)</span>
+          <input type="text" id="editor-keywords" />
+        </label>
+        <label>Status
+          <select id="editor-status">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+          </select>
+        </label>
+        <p id="editor-error" style="color:#b42318;font-size:13px;margin:0"></p>
+        <div class="actions">
+          <button id="editor-save">Save</button>
+          <button class="secondary" id="editor-cancel">Cancel</button>
+          <button class="danger" id="editor-delete" style="margin-left:auto" hidden>Delete</button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
