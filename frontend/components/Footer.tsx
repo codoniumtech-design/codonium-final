@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { ADDRESS_LINE, EMAIL, PHONE_DISPLAY, PHONE_E164, navLinks } from "@/lib/site";
+import { ADDRESS_LINE, EMAIL, PHONE_DISPLAY, PHONE_E164, services } from "@/lib/site";
 import NewsletterForm from "./NewsletterForm";
+import SocialIcons from "./SocialIcons";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -27,6 +28,7 @@ export default function Footer() {
               {EMAIL}
             </a>
           </address>
+          <SocialIcons className="mt-5" />
         </div>
 
         <nav aria-label="Footer">
@@ -34,10 +36,10 @@ export default function Footer() {
             Services
           </h2>
           <ul className="space-y-2 text-sm">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} className="text-white/80 hover:text-gold">
-                  {link.label}
+            {services.map((s) => (
+              <li key={s.slug}>
+                <a href={`/${s.slug}/`} className="text-white/80 hover:text-gold">
+                  {s.nav}
                 </a>
               </li>
             ))}

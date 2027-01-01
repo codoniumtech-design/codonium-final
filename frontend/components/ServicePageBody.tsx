@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
+import Icon from "@/components/Icon";
 import type { Service } from "@/lib/site";
 
 export default function ServicePageBody({ service }: { service: Service }) {
@@ -11,6 +12,9 @@ export default function ServicePageBody({ service }: { service: Service }) {
 
       <section className="mx-auto max-w-3xl px-5 py-20">
         <Reveal>
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-navy/5 text-navy">
+            <Icon name={service.icon} className="h-7 w-7" />
+          </div>
           <h2 className="text-2xl font-semibold text-navy">What you get</h2>
         </Reveal>
         <Reveal>
