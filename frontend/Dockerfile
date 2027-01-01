@@ -7,6 +7,8 @@ COPY . .
 # Relative API paths in production: nginx proxies /api and /admin to the
 # backend container on the same origin (no CORS needed).
 ENV NEXT_PUBLIC_API_URL=""
+# Google Analytics 4 — codonium.in property, stream ID 12319047325.
+ENV NEXT_PUBLIC_GA_ID="G-TE8WJNRS7B"
 RUN npm run build
 
 # --- serve with nginx ---
