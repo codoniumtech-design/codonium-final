@@ -63,9 +63,11 @@ document.querySelectorAll(".tabs button[data-tab]").forEach((btn) => {
     document.getElementById("leads-panel").hidden = tab !== "leads";
     document.getElementById("subscribers-panel").hidden = tab !== "subscribers";
     document.getElementById("blog-panel").hidden = tab !== "blog";
+    document.getElementById("emailtrack-panel").hidden = tab !== "emailtrack";
     if (tab === "leads") leads.load();
     else if (tab === "subscribers") subs.load();
-    else blog.load();
+    else if (tab === "blog") blog.load();
+    else emailTrack.load();
   });
 });
 
@@ -255,5 +257,74 @@ document.getElementById("blog-new").addEventListener("click", () => blog.openEdi
 document.getElementById("editor-save").addEventListener("click", () => blog.save());
 document.getElementById("editor-cancel").addEventListener("click", () => blog.closeEditor());
 document.getElementById("editor-delete").addEventListener("click", () => blog.remove());
+
+// ---------------- Email Tracking ----------------
+const emailTrack = {
+  page: 1,
+  async load() {
+    const res = await api(`/api/email-track${qs({
+      page: this.page,
+      search: document.getElementById("et-search").value,
+      opened: document.getElementById("et-opened").value,
+      sort: document.getElementById("et-sort").value,
+    })}`);
+    if (!res.ok) return;
+    const { items, page, pages } = await res.json();
+    document.getElementById("et-body").innerHTML = items.map((r) => `
+      <tr>
+        <td>${escapeHtml(r.businessName)}</td>
+        <td>${escapeHtml(r.email)}</td>
+        <td>${escapeHtml(r.campaign || "—")}</td>
+        <td>${new Date(r.sentAt).toLocaleDateString()}</td>
+        <td><span class="badge ${r.opened ? "opened-yes" : "opened-no"}">${r.opened ? "Opened" : "Not yet"}</span></td>
+        <td>${r.openCount || 0}</td>
+        <td>${r.lastOpenedAt ? new Date(r.lastOpenedAt).toLocaleString() : "—"}</td>
+        <td><button class="secondary" data-delete="${r._id}">Delete</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="8" class="muted">No tracked emails yet.</td></tr>`;
+
+    document.querySelectorAll("#et-body [data-delete]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Delete this tracked recipient?")) return;
+        await api(`/api/email-track/${btn.dataset.delete}`, { method: "DELETE" });
+        this.load();
+      });
+    });
+
+    document.getElementById("et-pageinfo").textContent = `Page ${page} of ${pages}`;
+    document.getElementById("et-prev").disabled = page <= 1;
+    document.getElementById("et-next").disabled = page >= pages;
+    this.page = page;
+  },
+
+  async add() {
+    const errorEl = document.getElementById("et-error");
+    errorEl.textContent = "";
+    const payload = {
+      businessName: document.getElementById("et-business").value.trim(),
+      email: document.getElementById("et-email").value.trim(),
+      campaign: document.getElementById("et-campaign").value.trim(),
+    };
+    const res = await api("/api/email-track", { method: "POST", body: JSON.stringify(payload) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      errorEl.textContent = body.error || "Could not create tracking link.";
+      return;
+    }
+    document.getElementById("et-result").hidden = false;
+    document.getElementById("et-snippet").textContent = body.snippet;
+    document.getElementById("et-business").value = "";
+    document.getElementById("et-email").value = "";
+    document.getElementById("et-campaign").value = "";
+    this.page = 1;
+    this.load();
+  },
+};
+document.getElementById("et-search").addEventListener("input", debounce(() => { emailTrack.page = 1; emailTrack.load(); }, 350));
+document.getElementById("et-opened").addEventListener("change", () => { emailTrack.page = 1; emailTrack.load(); });
+document.getElementById("et-sort").addEventListener("change", () => { emailTrack.page = 1; emailTrack.load(); });
+document.getElementById("et-prev").addEventListener("click", () => { emailTrack.page = Math.max(1, emailTrack.page - 1); emailTrack.load(); });
+document.getElementById("et-next").addEventListener("click", () => { emailTrack.page += 1; emailTrack.load(); });
+document.getElementById("et-add").addEventListener("click", () => emailTrack.add());
 
 checkSession();

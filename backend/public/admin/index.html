@@ -33,6 +33,12 @@
   .badge.draft { background:#f1f1f1; color:#666; }
   .badge.source-email-campaign { background:#fdf0da; color:#8a6116; }
   .badge.source-other { background:#eef1f6; color:#4b5565; }
+  .badge.opened-yes { background:#e6f4ea; color:#1e7a34; }
+  .badge.opened-no { background:#f1f1f1; color:#666; }
+  .add-box { border:1px solid var(--hairline); border-radius:10px; padding:16px; margin-bottom:16px; display:flex; flex-direction:column; gap:10px; }
+  .add-box .row { display:grid; grid-template-columns: 1.3fr 1.3fr 1fr auto; gap:10px; align-items:end; }
+  .add-box label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; }
+  .snippet-box { background: var(--mist); border-radius:8px; padding:12px; font-size:12px; font-family: ui-monospace, monospace; word-break: break-all; }
   .editor { border:1px solid var(--hairline); border-radius:10px; padding:20px; margin-top:16px; display:flex; flex-direction:column; gap:12px; }
   .editor label { display:flex; flex-direction:column; gap:4px; font-size: 13px; font-weight:600; }
   .editor textarea { min-height: 220px; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical; }
@@ -58,6 +64,7 @@
       <button data-tab="leads" class="active">Leads</button>
       <button data-tab="subscribers">Subscribers</button>
       <button data-tab="blog">Blog</button>
+      <button data-tab="emailtrack">Email Tracking</button>
       <button class="secondary" id="logout" style="margin-left:auto">Log out</button>
     </div>
 
@@ -163,6 +170,52 @@
           <button class="secondary" id="editor-cancel">Cancel</button>
           <button class="danger" id="editor-delete" style="margin-left:auto" hidden>Delete</button>
         </div>
+      </div>
+    </div>
+
+    <div id="emailtrack-panel" hidden>
+      <div class="add-box">
+        <strong>Track a new email</strong>
+        <p class="muted" style="margin:0">
+          Fill this in before you send the email, then paste the tracking link into it as an
+          image — it loads invisibly and tells you when they open it.
+        </p>
+        <div class="row">
+          <label>Business name <input type="text" id="et-business" placeholder="Sharma Dental Clinic" /></label>
+          <label>Email address <input type="email" id="et-email" placeholder="clinic@example.com" /></label>
+          <label>Campaign tag <span class="muted">(optional)</span> <input type="text" id="et-campaign" placeholder="diwali2026" /></label>
+          <button id="et-add">+ Get tracking link</button>
+        </div>
+        <div id="et-result" hidden>
+          <p class="muted" style="margin:0 0 4px">
+            Paste this exactly as-is into your email's HTML (or as an embedded image), then send:
+          </p>
+          <div class="snippet-box" id="et-snippet"></div>
+        </div>
+        <p id="et-error" style="color:#b42318;font-size:13px;margin:0"></p>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="et-search" placeholder="Search business, email, campaign…" />
+        <select id="et-opened">
+          <option value="">All</option>
+          <option value="true">Opened</option>
+          <option value="false">Not opened yet</option>
+        </select>
+        <select id="et-sort">
+          <option value="sentAt:desc">Newest first</option>
+          <option value="sentAt:asc">Oldest first</option>
+          <option value="businessName:asc">Business A–Z</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Business</th><th>Email</th><th>Campaign</th><th>Sent</th><th>Opened</th><th>Opens</th><th>Last opened</th><th></th></tr></thead>
+        <tbody id="et-body"></tbody>
+      </table>
+      <div class="pager">
+        <button class="secondary" id="et-prev">← Prev</button>
+        <span id="et-pageinfo" class="muted"></span>
+        <button class="secondary" id="et-next">Next →</button>
       </div>
     </div>
   </section>

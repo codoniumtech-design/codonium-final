@@ -9,6 +9,7 @@ import { leadsRouter } from "./routes/leads";
 import { newsletterRouter } from "./routes/newsletter";
 import { adminRouter } from "./routes/admin";
 import { blogRouter } from "./routes/blog";
+import { emailTrackRouter } from "./routes/emailTrack";
 import { errorHandler } from "./middleware/errorHandler";
 
 export function createApp() {
@@ -38,6 +39,7 @@ export function createApp() {
   app.use("/api/newsletter", newsletterRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/blog", blogRouter);
+  app.use("/api/email-track", emailTrackRouter);
 
   app.use("/admin", express.static(path.join(__dirname, "../public/admin")));
 

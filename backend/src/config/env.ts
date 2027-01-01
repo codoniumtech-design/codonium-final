@@ -19,4 +19,7 @@ export const env = {
   adminEmail: process.env.ADMIN_EMAIL ?? "",
   adminPasswordHash: process.env.ADMIN_PASSWORD_HASH ?? "",
   jwtSecret: required("JWT_SECRET", "dev-only-insecure-secret"),
+  // Public base URL this API is reachable at — used to build the tracking
+  // pixel URL returned to the admin panel.
+  siteUrl: (process.env.SITE_URL ?? "https://codonium.in").replace(/\/$/, ""),
 };
