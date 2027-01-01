@@ -16,10 +16,12 @@ function SocialIcon({
   kind,
   url,
   label,
+  dark,
 }: {
   kind: keyof typeof glyphs;
   url: string | null;
   label: string;
+  dark: boolean;
 }) {
   const icon = (
     <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
@@ -30,7 +32,9 @@ function SocialIcon({
   if (!url) {
     return (
       <span
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/30"
+        className={`flex h-9 w-9 items-center justify-center rounded-full border ${
+          dark ? "border-white/15 text-white/30" : "border-hairline text-ink/25"
+        }`}
         title={`${label} — coming soon`}
         aria-label={`${label} (coming soon)`}
       >
@@ -45,19 +49,28 @@ function SocialIcon({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-gold hover:text-gold"
+      className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:border-gold hover:text-gold ${
+        dark ? "border-white/20 text-white/80" : "border-hairline text-navy/70"
+      }`}
     >
       {icon}
     </a>
   );
 }
 
-export default function SocialIcons({ className = "" }: { className?: string }) {
+export default function SocialIcons({
+  className = "",
+  variant = "dark",
+}: {
+  className?: string;
+  variant?: "dark" | "light";
+}) {
+  const dark = variant === "dark";
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <SocialIcon kind="whatsapp" url={SOCIAL_LINKS.whatsapp} label="WhatsApp" />
-      <SocialIcon kind="instagram" url={SOCIAL_LINKS.instagram} label="Instagram" />
-      <SocialIcon kind="linkedin" url={SOCIAL_LINKS.linkedin} label="LinkedIn" />
+      <SocialIcon kind="whatsapp" url={SOCIAL_LINKS.whatsapp} label="WhatsApp" dark={dark} />
+      <SocialIcon kind="instagram" url={SOCIAL_LINKS.instagram} label="Instagram" dark={dark} />
+      <SocialIcon kind="linkedin" url={SOCIAL_LINKS.linkedin} label="LinkedIn" dark={dark} />
     </div>
   );
 }
