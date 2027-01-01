@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Codonium Admin</title>
+<style>
+  :root { --navy:#0f2545; --gold:#f4b23e; --hairline:#e5e8ee; --mist:#f4f6f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; color:#17202e; background:#fff; }
+  header { background: var(--navy); color:#fff; padding: 16px 24px; }
+  header h1 { margin:0; font-size: 18px; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px; }
+  #login { max-width: 320px; margin: 60px auto; display:flex; flex-direction:column; gap:10px; }
+  input { padding: 10px 12px; border:1px solid var(--hairline); border-radius:6px; font-size:14px; }
+  button { padding: 10px 14px; border:none; border-radius:6px; background: var(--gold); font-weight:600; cursor:pointer; }
+  button.secondary { background: transparent; border:1px solid var(--hairline); }
+  table { width:100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+  th, td { text-align:left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { background: var(--mist); }
+  .tabs { display:flex; gap:8px; margin-bottom: 8px; }
+  .tabs button { background: var(--mist); color:#17202e; }
+  .tabs button.active { background: var(--navy); color:#fff; }
+  #error { color:#b42318; font-size: 13px; min-height: 16px; }
+  select { padding:6px; border-radius:6px; border:1px solid var(--hairline); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+
+<header><h1>Codonium — Admin</h1></header>
+
+<main>
+  <form id="login">
+    <label>Email <input type="email" id="email" required /></label>
+    <label>Password <input type="password" id="password" required /></label>
+    <button type="submit">Log in</button>
+    <p id="error"></p>
+  </form>
+
+  <section id="dashboard" hidden>
+    <div class="tabs">
+      <button data-tab="leads" class="active">Leads</button>
+      <button data-tab="subscribers">Subscribers</button>
+      <button class="secondary" id="logout" style="margin-left:auto">Log out</button>
+    </div>
+
+    <div id="leads-panel">
+      <table>
+        <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Source</th><th>Message</th><th>Status</th></tr></thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+    </div>
+
+    <div id="subscribers-panel" hidden>
+      <table>
+        <thead><tr><th>Date</th><th>Email</th></tr></thead>
+        <tbody id="subscribers-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

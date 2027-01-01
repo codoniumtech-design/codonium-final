@@ -1,0 +1,10 @@
+# Reference-only material, not part of the shipped project
+_extracted/
+codonium-website.zip
+
+# Personal learning notes, not project source
+docker-notes.pdf
+aws-deployment-notes.pdf
+
+# OS cruft
+.DS_Store

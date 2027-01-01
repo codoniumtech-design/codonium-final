@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #17202e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: #0f2545;
+  --color-navy-light: #1b3d6e;
+  --color-gold: #f4b23e;
+  --color-ink: #17202e;
+  --color-hairline: #e5e8ee;
+  --color-mist: #f4f6f9;
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* ---------- Loader ---------- */
+
+#loader {
+  display: none;
+}
+
+html.intro #loader {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #fff;
+  animation: loader-out 0.5s 2.3s forwards;
+}
+
+#loader svg {
+  width: min(78vw, 520px);
+  overflow: visible;
+}
+
+#loader .ic {
+  animation: loader-ic 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#loader .i1 {
+  animation-delay: 0.1s;
+}
+#loader .i2 {
+  animation-delay: 0.2s;
+}
+#loader .i3 {
+  animation-delay: 0.3s;
+}
+#loader .lt {
+  animation: loader-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.45s + var(--n) * 0.06s);
+}
+#loader .dot {
+  animation: loader-drop 0.8s 1.2s both;
+}
+
+@keyframes loader-ic {
+  from {
+    opacity: 0;
+    transform: translateX(-70px);
+  }
+}
+@keyframes loader-up {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+@keyframes loader-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-220px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-45px);
+  }
+  85% {
+    transform: translateY(0);
+  }
+  92% {
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loader {
+    display: none !important;
+  }
+}
+
+/* ---------- Scroll reveal ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
